@@ -1,0 +1,14 @@
+# Docker Swarm stack of the reference application.
+#   docker swarm init
+#   docker stack deploy -c stack.yml shop
+# Deliberately weak: it is hardened in TP4.
+services:
+  web:
+    image: bkimminich/juice-shop:v20.3.0
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      CTF_KEY: "juice-shop-ctf-key"
+    deploy:
+      replicas: 1

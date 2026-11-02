@@ -1,0 +1,15 @@
+#cloud-config
+# Installs Docker, exposes its API and creates a one-node Swarm.
+package_update: true
+packages:
+  - docker.io
+write_files:
+  - path: /etc/systemd/system/docker.service.d/override.conf
+    content: |
+      [Service]
+      ExecStart=
+      ExecStart=/usr/bin/dockerd -H fd:// -H tcp://0.0.0.0:2375
+runcmd:
+  - systemctl daemon-reload
+  - systemctl restart docker
+  - docker swarm init
