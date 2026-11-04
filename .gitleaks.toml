@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+  description = "Exclure le dossier starter/app de Juice Shop contenant des secrets de test intégrés"
+  paths = ['''app/''']
