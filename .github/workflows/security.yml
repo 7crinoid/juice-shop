@@ -1,0 +1,71 @@
+name: Security Pipeline
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+permissions:
+  contents: read
+
+jobs:
+  sast:
+    name: SAST (Semgrep)
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep:1.183.0
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Run Semgrep Scan
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$BASE_SHA" ]; then
+            semgrep scan --config p/owasp-top-ten --config p/javascript --metrics=off --json --output semgrep.json --severity ERROR --error --baseline-commit "$BASE_SHA"
+          else
+            semgrep scan --config p/owasp-top-ten --config p/javascript --metrics=off --json --output semgrep.json
+          fi
+
+      - name: Upload Semgrep Report
+        uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf888 # v4.4.3
+        with:
+          name: semgrep-report
+          path: semgrep.json
+
+  sca:
+    name: SCA (Trivy)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Run Trivy Vulnerability Scan
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src aquasec/trivy:0.76.1 fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 app/
+
+  sbom:
+    name: SBOM Generation (Syft)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Generate SBOM with Syft
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src anchore/syft:v1.55.0 scan dir:app -o cyclonedx-json=/src/sbom.cdx.json
+
+      - name: Upload SBOM Artifact
+        uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf888 # v4.4.3
+        with:
+          name: sbom-cyclonedx
+          path: sbom.cdx.json

@@ -1,0 +1,6 @@
+vulnerabilities:
+  - id: CVE-XXXX-XXXX
+    purls:
+      - pkg:npm/some-package@1.0.0
+    statement: "Vulnérabilité intentionnelle validée pour le TP Juice Shop."
+    expires: 2026-12-31T00:00:00Z
