@@ -33,7 +33,7 @@ jobs:
           fi
 
       - name: Upload Semgrep Report
-        uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf888 # v4.4.3
+        uses: actions/upload-artifact@v4
         with:
           name: semgrep-report
           path: semgrep.json
@@ -49,7 +49,7 @@ jobs:
 
       - name: Run Trivy Vulnerability Scan
         run: |
-          docker run --rm -v "$PWD:/src" -w /src aquasec/trivy:0.76.1 fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 app/
+          docker run --rm -v "$PWD:/src" -w /src aquasec/trivy:0.76.1 fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 .
 
   sbom:
     name: SBOM Generation (Syft)
@@ -62,10 +62,10 @@ jobs:
 
       - name: Generate SBOM with Syft
         run: |
-          docker run --rm -v "$PWD:/src" -w /src anchore/syft:v1.55.0 scan dir:app -o cyclonedx-json=/src/sbom.cdx.json
+          docker run --rm -v "$PWD:/src" -w /src anchore/syft:v1.55.0 scan dir:. -o cyclonedx-json=/src/sbom.cdx.json
 
       - name: Upload SBOM Artifact
-        uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf888 # v4.4.3
+        uses: actions/upload-artifact@v4
         with:
           name: sbom-cyclonedx
           path: sbom.cdx.json
