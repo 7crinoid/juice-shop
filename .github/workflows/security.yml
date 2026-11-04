@@ -23,14 +23,8 @@ jobs:
           fetch-depth: 0
 
       - name: Run Semgrep Scan
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          if [ -n "$BASE_SHA" ]; then
-            semgrep scan --config p/owasp-top-ten --config p/javascript --metrics=off --json --output semgrep.json --error --baseline-commit "$BASE_SHA"
-          else
-            semgrep scan --config p/owasp-top-ten --config p/javascript --metrics=off --json --output semgrep.json
-          fi
+          semgrep scan --config p/owasp-top-ten --config p/javascript --metrics=off --json --output semgrep.json --error
 
       - name: Upload Semgrep Report
         uses: actions/upload-artifact@v4
